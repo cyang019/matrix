@@ -5,9 +5,12 @@
 #cmakedefine HAVE_CLAPACK
 #cmakedefine HAVE_LAPACKE
 #cmakedefine MSVC
+#cmakedefine MATRIX_USE_MKL
 
 #ifdef HAVE_LAPACKE
 #include <complex>
+// lapacke.h must not replace these with C99 complex types, which MSVC C++ lacks.
+#define LAPACK_COMPLEX_CUSTOM
 #define lapack_complex_float std::complex<float>
 #define lapack_complex_double std::complex<double>
 #endif

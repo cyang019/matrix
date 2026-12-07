@@ -4,13 +4,13 @@
 #include <complex>
 #include <memory>
 
-#ifdef MSVC
+#ifdef MATRIX_USE_MKL
 #include "mkl_cblas.h"
 #else
 #include "cblas.h"
 #endif
 
-#ifdef MSVC
+#ifdef MATRIX_USE_MKL
 #include "mkl_lapacke.h"
 #elif defined(HAVE_APPLE_LAPACK) || defined(HAVE_CLAPACK)
   #include "clapack.h"
