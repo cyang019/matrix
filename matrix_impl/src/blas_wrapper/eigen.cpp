@@ -1,5 +1,5 @@
 #include "configure_matrix.h"
-#ifdef MSVC
+#ifdef MATRIX_USE_MKL
 #include "mkl_lapacke.h"
 #elif defined HAVE_APPLE_LAPACK
 #include "clapack.h"

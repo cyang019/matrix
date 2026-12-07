@@ -20,7 +20,8 @@ message(STATUS "CMAKE_TOOLCHAIN_FILE: ${CMAKE_TOOLCHAIN_FILE}")
 
 if(MSVC)
   set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
-  target_compile_options(matrix PUBLIC -Wall)
+  # /Wall also reports thousands of warnings from the standard library.
+  target_compile_options(matrix PUBLIC /W3)
 else()
   target_compile_options(matrix PUBLIC -Wall -Wextra -Wpedantic)
 endif()
@@ -44,7 +45,21 @@ set(CBLAS_PATHS
   /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.15.sdk/System/Library/Frameworks
 )
 
-if(MSVC)
+if(MSVC AND BLAS_LIBRARIES)
+  # A CBLAS/LAPACKE library other than MKL, such as OpenBLAS:
+  #   -DBLAS_LIBRARIES=<import library> -DCBLAS_INCLUDE_DIRS=<folder with cblas.h>
+  #   and LAPACKE_INCLUDE_DIRS / LAPACK_LIBRARIES when lapacke lives elsewhere.
+  option(HAVE_LAPACKE "LAPACKE" ON)
+  target_include_directories(matrix
+    PUBLIC
+    "${CMAKE_CURRENT_LIST_DIR}/include"
+    ${CBLAS_INCLUDE_DIRS}
+    ${LAPACKE_INCLUDE_DIRS}
+  )
+  target_link_libraries(matrix PUBLIC ${BLAS_LIBRARIES} ${LAPACK_LIBRARIES})
+  message(STATUS "BLAS_LIBRARIES => ${BLAS_LIBRARIES}")
+elseif(MSVC)
+  set(MATRIX_USE_MKL ON)
   set(MKL_PATH_MATRIX "C:/Program Files (x86)/Intel/oneAPI/mkl/latest")
   option(HAVE_LAPACKE "LAPACKE" ON)
   target_include_directories(matrix
@@ -168,7 +183,7 @@ message( STATUS "configure_matrix.h => ${PROJECT_BINARY_DIR}" )
 include_directories(${PROJECT_BINARY_DIR})
 
 # copy third party dependencies
-if(MSVC)
+if(MATRIX_USE_MKL)
   set(THIRD_PARTY_MKL_DIR "C:/Program Files (x86)/Intel/oneAPI/mkl/latest/redist/intel64")
   set(MKL_DLLS
     "${THIRD_PARTY_MKL_DIR}/mkl_avx.1.dll"
