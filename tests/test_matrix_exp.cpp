@@ -1,6 +1,7 @@
 #include "matrix.h"
 #include "gtest/gtest.h"
 #include <limits>
+#include <iomanip>  // setprecision
 #include <iostream>
 #include <cmath>    // exp
 
